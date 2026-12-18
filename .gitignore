@@ -12,6 +12,12 @@ models/
 plots/
 tables/
 
+# Frozen references used by release/verify_reproduction.R
+!/submission/submission_1/tables/
+/submission/submission_1/tables/*
+!/submission/submission_1/tables/Table_[1-7].csv
+!/submission/submission_1/tables/Table_S[12].csv
+
 # Derived data files (outputs of 00_data_cleaning.R)
 data/tre_add.tre
 data/tre_pruned.tre

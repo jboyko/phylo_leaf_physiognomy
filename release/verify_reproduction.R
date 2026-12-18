@@ -5,7 +5,10 @@ if (length(args) != 2L) {
 }
 rebuild <- normalizePath(args[1], mustWork = TRUE)
 reference <- normalizePath(args[2], mustWork = TRUE)
-produced <- file.path(rebuild, "submission/submission_1")
+produced <- normalizePath(file.path(rebuild, "submission/submission_1"), mustWork = TRUE)
+if (identical(produced, reference)) {
+  stop("Use the original submission as the reference, not the rebuilt output.")
+}
 
 # Keep plotting order where Figure 2 fit lines share a key.
 row_keys <- function(data, columns) {
@@ -62,6 +65,10 @@ identifiers <- list(
   "figures/Figure_2_data.csv" = c("target", "record", "id", "site", "age_ma"),
   "figures/Figure_S1_data.csv" = c("site", "fold", "target", "model")
 )
+missing <- names(identifiers)[!file.exists(file.path(reference, names(identifiers)))]
+if (length(missing)) {
+  stop("Missing submission references in ", reference, ": ", paste(missing, collapse = ", "))
+}
 for (path in names(identifiers)) compare_csv(path, identifiers[[path]])
 
 figures <- file.path(produced, "figures",

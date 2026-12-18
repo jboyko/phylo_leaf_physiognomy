@@ -6,13 +6,16 @@ informed prediction (PIP), and applies the fitted models to the Peppe et al.
 (2011) fossil floras. A parallel pipeline predicts leaf mass per area (LMA)
 instead of climate.
 
-Every model is restricted to the twelve traits that can be measured on a fossil
-leaf, so the trait set used for training is identical to the one used for
-prediction.
+The full climate model uses twelve fossil-measurable traits. The retained
+LMA model uses log₁₀(petiole width² / blade area). Each model uses the same
+predictors for training and fossil prediction.
 
 ## Rebuild the paper
 
-From the repository root:
+Use a fresh checkout with both `release/` and `submission/submission_1/`.
+The rebuild uses only the release scripts and `Data_S1.zip`. It needs no
+installed DiLP package, local DiLP checkout, fitted models or prior results.
+Run these commands from the repository root.
 
 ```bash
 Rscript --vanilla release/setup.R
@@ -21,8 +24,11 @@ Rscript --vanilla release/verify_reproduction.R /tmp/phylodilp-rebuild submissio
 ```
 
 Use a new output directory. The runner extracts Data S1 and refits the models
-and all ten validation folds there. Paper figures, source CSVs, and tables go
-in `submission/submission_1/`. The R session is saved in `R-session.txt`.
+and all ten validation folds there. It writes the figures, source CSVs and
+tables under `/tmp/phylodilp-rebuild/submission/submission_1/` and records the
+R session in `/tmp/phylodilp-rebuild/R-session.txt`. Keep the original
+`submission/submission_1/tables/` and `figures/` unchanged. The verifier
+uses their tracked CSVs as independent references.
 
 The verifier matches IDs, counts, ages, folds, and missing values exactly.
 Numeric tolerance is `1e-7 * max(1, abs(reference))` across nine tables and two
@@ -275,10 +281,6 @@ release/
   tests/                  regression and integration checks
 ```
 
-Run the tests with `Rscript tests/test_fossil_taxonomy.R` from the release root.
-They check the informal-taxonomy rules, the site ages and the shape of
-`data/fossil_traits.csv`, so `00c_fossil_data_cleaning.R` must have run first.
-
 ## Third-party code
 
 `code/Phylogenetically-Informed_Predictions_Source.R` is the PGLS library
@@ -301,16 +303,22 @@ Phylogenetically-informed predictions.
 
 ## Verification checks
 
-After the rebuild, run these tests from its output directory:
+After the rebuild, run the regression and integration tests in the output
+directory. They use the newly generated models, traits and held-out site errors.
 
 ```bash
-Rscript --vanilla tests/test_fossil_occurrence_placement.R
-Rscript --vanilla tests/test_lma_fossil_occurrence_placement.R
-Rscript --vanilla tests/test_uncertainty_outputs.R
+(
+  set -e
+  cd /tmp/phylodilp-rebuild
+  for test in tests/test_*.R; do
+    Rscript --vanilla "$test"
+  done
+)
 ```
 
-These checks cover dated placement, site-local prediction, geometric LMA
-means, and climate intervals from the joint error covariance.
+These checks cover taxonomy, site grouping, dated placement, site-local
+prediction, geometric LMA means and climate intervals from the joint error
+covariance. The occurrence tests create temporary symbolic links.
 
 ## Conditional PIP intervals
 
